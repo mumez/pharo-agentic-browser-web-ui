@@ -1,11 +1,15 @@
 // Overrides the build-time Ripple port, e.g. to switch between several Pharo images.
 const RIPPLE_PORT_PARAM = "ripple-port";
-const MAX_PORT = 65535;
+export const MIN_PORT = 1;
+export const MAX_PORT = 65535;
+
+const ripplePortParam = (search: string): string | null =>
+    new URLSearchParams(search).get(RIPPLE_PORT_PARAM);
 
 export function parseRipplePort(value: string): number | null {
     if (!/^\d+$/.test(value)) return null;
     const port = Number(value);
-    return port >= 1 && port <= MAX_PORT ? port : null;
+    return port >= MIN_PORT && port <= MAX_PORT ? port : null;
 }
 
 export interface ResolvedRipplePort {
@@ -15,7 +19,7 @@ export interface ResolvedRipplePort {
 }
 
 export function resolveRipplePort(search: string, defaultPort: number): ResolvedRipplePort {
-    const value = new URLSearchParams(search).get(RIPPLE_PORT_PARAM);
+    const value = ripplePortParam(search);
     if (!value) return { port: defaultPort, invalidValue: null };
     const port = parseRipplePort(value);
     return port === null
@@ -25,7 +29,7 @@ export function resolveRipplePort(search: string, defaultPort: number): Resolved
 
 // The valid port given in the query, or null when the default port is in use.
 export function ripplePortInQuery(search: string): number | null {
-    return parseRipplePort(new URLSearchParams(search).get(RIPPLE_PORT_PARAM) ?? "");
+    return parseRipplePort(ripplePortParam(search) ?? "");
 }
 
 // The same page connecting to `port`, or to the default port when null.

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "solid-js/web";
 import RipplePortModal from "../components/RipplePortModal";
+import { MAX_PORT, MIN_PORT } from "../ripplePort";
 
 let dispose: (() => void) | undefined;
 
@@ -64,7 +65,29 @@ describe("RipplePortModal", () => {
         const { root, connectWith, onConnect } = setup();
         connectWith(value);
         expect(onConnect).not.toHaveBeenCalled();
-        expect(root.querySelector(".alert-error")?.textContent).toContain("65535");
+        expect(root.querySelector(".alert-error")?.textContent).toContain(
+            `${MIN_PORT} to ${MAX_PORT}`
+        );
+    });
+
+    it("closes without connecting on a backdrop click", () => {
+        const { root, onConnect, onClose } = setup();
+        root.querySelector<HTMLElement>(".modal")!.click();
+        expect(onClose).toHaveBeenCalledOnce();
+        expect(onConnect).not.toHaveBeenCalled();
+    });
+
+    it("stays open on a click inside the box", () => {
+        const { input, onClose } = setup();
+        input.click();
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("closes without connecting on Escape", () => {
+        const { input, onConnect, onClose } = setup();
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(onClose).toHaveBeenCalledOnce();
+        expect(onConnect).not.toHaveBeenCalled();
     });
 
     it("closes without connecting on Cancel", () => {

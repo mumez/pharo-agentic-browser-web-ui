@@ -1,5 +1,5 @@
 import { createSignal, onMount, Show } from "solid-js";
-import { parseRipplePort } from "../ripplePort";
+import { MAX_PORT, MIN_PORT, parseRipplePort } from "../ripplePort";
 
 interface RipplePortModalProps {
     initialPort: number | null;
@@ -22,16 +22,23 @@ export default function RipplePortModal(props: RipplePortModalProps) {
         const text = value().trim();
         const port = parseRipplePort(text);
         if (text && port === null) {
-            setError("Port must be a number from 1 to 65535");
+            setError(`Port must be a number from ${MIN_PORT} to ${MAX_PORT}`);
             return;
         }
         props.onConnect(port);
     };
 
     return (
-        <div class="modal modal-open">
+        <div
+            class="modal modal-open"
+            onClick={() => props.onClose()}
+            onKeyDown={(e) => {
+                if (e.key === "Escape") props.onClose();
+            }}
+        >
             <form
                 onSubmit={handleSubmit}
+                onClick={(e) => e.stopPropagation()}
                 class="modal-box max-w-sm rounded-2xl bg-base-100 shadow-2xl"
             >
                 <h3 class="font-bold text-lg mb-4">Ripple Port</h3>
