@@ -37,6 +37,7 @@ interface AbState {
     messages: MessageData[];
     isConnecting: boolean;
     isConnected: boolean;
+    ripplePort: number;
     error: string | null;
     availableCommands: CommandData[];
     modelOptions: ConfigOptionData | null;
@@ -80,6 +81,7 @@ interface AbContextValue {
     startCritReview: (topicId: string) => void;
     openReadyCritReview: (topicId: string, url: string) => boolean;
     dismissCritReview: (topicId: string) => void;
+    showError: (message: string) => void;
     clearError: () => void;
 }
 
@@ -108,6 +110,7 @@ export function AbProvider(props: { children: JSX.Element }) {
         messages: [],
         isConnecting: false,
         isConnected: false,
+        ripplePort: __RIPPLE_PORT__,
         error: null,
         availableCommands: [],
         modelOptions: null,
@@ -236,6 +239,8 @@ export function AbProvider(props: { children: JSX.Element }) {
         document.title = `${prefix}${topic.title} | ${BASE_TITLE}`;
     });
 
+    const showError = (message: string) => setState("error", message);
+
     const clearError = () => setState("error", null);
 
     const connect = (host = "localhost", port = __RIPPLE_PORT__) => {
@@ -247,7 +252,7 @@ export function AbProvider(props: { children: JSX.Element }) {
         selectGeneration = 0;
         reloadGeneration = 0;
 
-        setState({ isConnecting: true, isConnected: false, error: null });
+        setState({ isConnecting: true, isConnected: false, ripplePort: port, error: null });
 
         // Generate session token
         const sessionId = "agentic-browser-" + Math.random().toString(36).substring(2, 11);
@@ -638,6 +643,7 @@ export function AbProvider(props: { children: JSX.Element }) {
                 startCritReview,
                 openReadyCritReview,
                 dismissCritReview,
+                showError,
                 clearError,
             }}
         >

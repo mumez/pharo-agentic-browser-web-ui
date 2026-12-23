@@ -50,7 +50,7 @@ This produces a self-contained static site under `assets/agentic-browser/` insid
 
 | Build-time variable | Default | Description |
 |---|---|---|
-| `PHARO_RIPPLE_PORT` | `8080` | WebSocket port of the Ripple server |
+| `PHARO_RIPPLE_PORT` | `8080` | Default WebSocket port of the Ripple server (can be [overridden at runtime](#connecting-to-another-port)) |
 
 The app version shown in the UI is taken from `version` in `package.json` automatically.
 
@@ -73,6 +73,15 @@ http://localhost:8080/assets/agentic-browser/
 ```
 
 > **Note for Smalltalk users**: The Pharo side (Teapot server + Ripple endpoint) is set up by loading [pharo-agentic-browser](https://github.com/mumez/pharo-agentic-browser). This repository contains only the client-side JavaScript assets that Teapot serves to the browser.
+
+## Connecting to Another Port
+
+One build can connect to Pharo images listening on different Ripple ports. `PHARO_RIPPLE_PORT` only sets the default; override it in either way:
+
+- **URL parameter**: add `?ripple-port=<port>`, e.g. `http://localhost:8080/assets/agentic-browser/?ripple-port=9088`. The host stays the one in the page URL. An invalid value shows an error and the default port is used.
+- **Menu**: choose **Ripple Port...** from the top-left menu and enter a port. The page reloads with the parameter set, so unsent input is lost. Leave the port blank to return to the default.
+
+The port in use is shown next to the connection status at the bottom of the sidebar.
 
 ## Working Directories
 
