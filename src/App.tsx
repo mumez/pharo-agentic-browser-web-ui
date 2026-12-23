@@ -3,16 +3,23 @@ import { AbProvider, useAb } from "./store";
 import Sidebar from "./components/Sidebar";
 import ChatConsole from "./components/ChatConsole";
 import InputArea from "./components/InputArea";
+import { resolveRipplePort } from "./ripplePort";
 
 function AppContent() {
-    const { connect, state, clearError, deselectTopic } = useAb();
+    const { connect, state, showError, clearError, deselectTopic } = useAb();
     const [mobileView, setMobileView] = createSignal<"sidebar" | "chat">("sidebar");
 
     onMount(() => {
         // Dynamically connect to the origin host so mobile LAN browsers work.
-        // Port is set at build time via PHARO_RIPPLE_PORT env var (default: 8080).
+        // The default port is set at build time via PHARO_RIPPLE_PORT env var (default: 8080);
+        // ?ripple-port=N in the URL overrides it.
         const host = window.location.hostname || "localhost";
-        connect(host, __RIPPLE_PORT__);
+        const { port, invalidValue } = resolveRipplePort(window.location.search, __RIPPLE_PORT__);
+        connect(host, port);
+        // After connect, which clears the error.
+        if (invalidValue !== null) {
+            showError(`Invalid ripple-port "${invalidValue}". Using the default port ${port}.`);
+        }
     });
 
     // Auto-switch to chat when a topic is selected, to sidebar when deselected
