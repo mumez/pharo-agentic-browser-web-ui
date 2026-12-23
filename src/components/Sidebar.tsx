@@ -3,6 +3,8 @@ import { useAb, errMsg } from "../store";
 import type { TopicData, WorkingDirectoryInfo } from "../types";
 import TopicListItem from "./TopicListItem";
 import TopicSettingsModal from "./TopicSettingsModal";
+import RipplePortModal from "./RipplePortModal";
+import { ripplePortInQuery, urlWithRipplePort } from "../ripplePort";
 
 const NEW_WORKING_DIRECTORY_OPTION = "__new__";
 const AUTO_WORKING_DIRECTORY_OPTION = "__auto__";
@@ -26,6 +28,16 @@ export default function Sidebar() {
         await saveApp();
         setIsSaved(true);
         setTimeout(() => setIsSaved(false), 2000);
+    };
+
+    const [isPortOpen, setIsPortOpen] = createSignal(false);
+
+    // Reloads the page so that nothing of the previous image's state remains.
+    const connectToPort = (port: number | null) => {
+        const url = urlWithRipplePort(window.location.href, port);
+        // Assigning the same URL would only scroll when it has a hash.
+        if (url === window.location.href) window.location.reload();
+        else window.location.assign(url);
     };
 
     const [isCreateOpen, setIsCreateOpen] = createSignal(false);
@@ -194,6 +206,28 @@ export default function Sidebar() {
                                     {isSaved() ? "Saved ✓" : "Save"}
                                 </button>
                             </li>
+                            <li>
+                                <button
+                                    class="flex items-center gap-2 text-sm"
+                                    onClick={() => setIsPortOpen(true)}
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        class="h-4 w-4 shrink-0"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                                        />
+                                    </svg>
+                                    Ripple Port...
+                                </button>
+                            </li>
                         </ul>
                     </div>
                     <div>
@@ -327,11 +361,22 @@ export default function Sidebar() {
                             ? "Connected"
                             : state.isConnecting
                               ? "Connecting..."
-                              : "Disconnected"}
+                              : "Disconnected"}{" "}
+                        :{state.ripplePort}
                     </span>
                 </div>
                 <span class="opacity-40">v{__APP_VERSION__}</span>
             </div>
+
+            {/* Ripple Port Modal */}
+            <Show when={isPortOpen()}>
+                <RipplePortModal
+                    initialPort={ripplePortInQuery(window.location.search)}
+                    defaultPort={__RIPPLE_PORT__}
+                    onConnect={connectToPort}
+                    onClose={() => setIsPortOpen(false)}
+                />
+            </Show>
 
             {/* Topic Settings Modal */}
             <Show when={settingsModalTopic()} keyed>

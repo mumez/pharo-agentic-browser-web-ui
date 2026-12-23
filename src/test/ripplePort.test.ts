@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseRipplePort, resolveRipplePort, urlWithRipplePort } from "../ripplePort";
+import {
+    parseRipplePort,
+    resolveRipplePort,
+    ripplePortInQuery,
+    urlWithRipplePort,
+} from "../ripplePort";
 
 describe("parseRipplePort", () => {
     it.each([
@@ -42,6 +47,17 @@ describe("resolveRipplePort", () => {
             });
         }
     );
+});
+
+describe("ripplePortInQuery", () => {
+    it.each([
+        ["?ripple-port=8080", 8080],
+        ["?ripple-port=abc", null],
+        ["?ripple-port=", null],
+        ["", null],
+    ])("answers the port for %j", (search, expected) => {
+        expect(ripplePortInQuery(search)).toBe(expected);
+    });
 });
 
 describe("urlWithRipplePort", () => {

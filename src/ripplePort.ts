@@ -23,6 +23,11 @@ export function resolveRipplePort(search: string, defaultPort: number): Resolved
         : { port, invalidValue: null };
 }
 
+// The valid port given in the query, or null when the default port is in use.
+export function ripplePortInQuery(search: string): number | null {
+    return parseRipplePort(new URLSearchParams(search).get(RIPPLE_PORT_PARAM) ?? "");
+}
+
 // The same page connecting to `port`, or to the default port when null.
 export function urlWithRipplePort(href: string, port: number | null): string {
     const url = new URL(href);
